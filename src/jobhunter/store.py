@@ -15,7 +15,11 @@ class Store:
     def __init__(self) -> None:
         self.base = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1"
         key = os.environ["SUPABASE_SERVICE_KEY"]
-        self.h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        # New-format keys (sb_secret_...) are not JWTs: send them on `apikey` only.
+        # Legacy service_role JWT keys also need the Bearer header. Secret keys bypass RLS.
+        self.h = {"apikey": key, "Content-Type": "application/json"}
+        if not key.startswith("sb_"):
+            self.h["Authorization"] = f"Bearer {key}"
 
     def _post(self, table: str, rows, prefer: str, on_conflict: str | None = None):
         params = {"on_conflict": on_conflict} if on_conflict else None
