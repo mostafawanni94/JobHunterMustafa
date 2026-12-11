@@ -21,6 +21,9 @@ create table if not exists jobs (
   contact_name    text,                          -- only if published in the ad / company site
   description     text,
   info_complete   boolean default true,          -- false when only an alert snippet was available
+  posted_at       date,
+  location_ok     boolean,                       -- passes config/search.yaml location rule
+  location_reason text,
   first_seen_at   timestamptz not null default now(),
   last_seen_at    timestamptz not null default now(),
   status          text not null default 'new'    -- new | saved | hidden | expired

@@ -1,0 +1,39 @@
+name: hourly-job-search
+
+on:
+  schedule:
+    # GitHub cron is UTC. 05-22 UTC covers 07:00-23:00 Amsterdam in winter and summer;
+    # the script itself skips runs outside the window. GitHub may start runs a few minutes late.
+    - cron: "7 5-22 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even outside 07:00-23:00"
+        type: boolean
+        default: true
+
+concurrency:
+  group: hourly-job-search
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pyyaml
+      - name: Fetch, de-duplicate and store jobs
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          PYTHONPATH: src
+        run: python -m jobhunter.run ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '--force' || '' }}

@@ -7,7 +7,7 @@ Personal AI job-search assistant for the Netherlands. It finds real jobs, scores
 ## Status
 
 - [x] Phase 0: master profile, new base CV (PDF), DB schema, setup guide
-- [ ] Phase 1: fetch jobs (Adzuna + public ATS boards), dedupe, store, hourly schedule
+- [~] Phase 1: fetch jobs (Adzuna + public ATS boards), dedupe, store, hourly schedule (code written, waiting for keys to test on live data)
 - [ ] Phase 2: extraction + scoring + Telegram alerts + Gmail job-alert ingest
 - [ ] Phase 3: tailored CV / cover letter / email drafts with fact checking
 - [ ] Phase 4: approval, sending via Gmail, tracking, follow-ups, interview prep
@@ -23,6 +23,9 @@ Personal AI job-search assistant for the Netherlands. It finds real jobs, scores
 | `cv/templates/cv.html.j2` | CV layout |
 | `src/jobhunter/cv_render.py` | Renders a CV PDF from the profile |
 | `db/schema.sql` | Supabase tables |
+| `config/companies.yaml` | Company career boards (candidates + verified) |
+| `src/jobhunter/run.py` | Hourly pipeline |
+| `.github/workflows/` | Hourly schedule + company-board verification |
 | `docs/SETUP.md` | Account setup steps (Arabic) |
 
 ## Render the base CV

@@ -1,0 +1,48 @@
+# Company career boards on public ATS APIs.
+# `candidates` are unverified guesses (name + likely board slug). Run:
+#   PYTHONPATH=src python -m jobhunter.verify_companies
+# It tries each slug on every supported ATS once and prints which ones really exist.
+# Only entries moved into `companies` with verified: true are fetched every hour.
+# Add any company you like to `candidates` (use the slug from its careers page URL).
+
+companies: []   # filled after the first verification run
+
+candidates:
+  - {name: Adyen, slug: adyen}
+  - {name: Mollie, slug: mollie}
+  - {name: bunq, slug: bunq}
+  - {name: Picnic, slug: picnic}
+  - {name: Catawiki, slug: catawiki}
+  - {name: Backbase, slug: backbase}
+  - {name: Bird (MessageBird), slug: messagebird}
+  - {name: Bird, slug: bird}
+  - {name: Miro, slug: miro}
+  - {name: Elastic, slug: elastic}
+  - {name: Sendcloud, slug: sendcloud}
+  - {name: Just Eat Takeaway, slug: justeattakeaway}
+  - {name: WeTransfer, slug: wetransfer}
+  - {name: Lightspeed, slug: lightspeedhq}
+  - {name: Tiqets, slug: tiqets}
+  - {name: Studocu, slug: studocu}
+  - {name: Swapfiets, slug: swapfiets}
+  - {name: myTomorrows, slug: mytomorrows}
+  - {name: Helloprint, slug: helloprint}
+  - {name: Bitvavo, slug: bitvavo}
+  - {name: DEPT, slug: deptagency}
+  - {name: Framer, slug: framer}
+  - {name: Mews, slug: mews}
+  - {name: Polarsteps, slug: polarsteps}
+  - {name: Fourthline, slug: fourthline}
+  - {name: Ohpen, slug: ohpen}
+  - {name: Payvision, slug: payvision}
+  - {name: Bux, slug: bux}
+  - {name: Vandebron, slug: vandebron}
+  - {name: Otrium, slug: otrium}
+  - {name: Hiber, slug: hiber}
+  - {name: Shypple, slug: shypple}
+  - {name: Freeday, slug: freeday}
+  - {name: Dyflexis, slug: dyflexis}
+  - {name: Portbase, slug: portbase}
+  - {name: The Care Group, slug: thecaregroup}
+  - {name: Bitcare, slug: bitcare}
+  - {name: Rockfeather, slug: rockfeather}
