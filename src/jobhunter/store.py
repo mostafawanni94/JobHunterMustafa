@@ -11,6 +11,22 @@ from .models import Job
 TIMEOUT = 30
 
 
+class StoreError(RuntimeError):
+    pass
+
+
+def _check(r: requests.Response) -> None:
+    """Raise without echoing the URL (it holds the project address and query)."""
+    if r.status_code >= 400:
+        try:
+            body = r.json()
+            msg = f"{body.get('code', '')} {body.get('message', '')}".strip()
+        except ValueError:
+            msg = r.text[:200]
+        hint = " -> run db/grants.sql in Supabase SQL Editor" if r.status_code in (401, 403) else ""
+        raise StoreError(f"Supabase HTTP {r.status_code}: {msg}{hint}")
+
+
 class Store:
     def __init__(self) -> None:
         self.base = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1"
@@ -25,7 +41,7 @@ class Store:
         params = {"on_conflict": on_conflict} if on_conflict else None
         r = requests.post(f"{self.base}/{table}", json=rows, params=params,
                           headers={**self.h, "Prefer": prefer}, timeout=TIMEOUT)
-        r.raise_for_status()
+        _check(r)
         return r.json() if r.text else []
 
     def existing_fingerprints(self, fps: list[str]) -> set[str]:
@@ -34,7 +50,7 @@ class Store:
             chunk = ",".join(fps[i : i + 150])
             r = requests.get(f"{self.base}/jobs", params={"select": "fingerprint", "fingerprint": f"in.({chunk})"},
                              headers=self.h, timeout=TIMEOUT)
-            r.raise_for_status()
+            _check(r)
             found |= {row["fingerprint"] for row in r.json()}
         return found
 
