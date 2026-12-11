@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ p.personal.name }} - CV</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 14mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; font-size: 9.6pt; line-height: 1.38; color: #1c1c1c; margin: 0; }
+  h1 { font-size: 21pt; margin: 0; letter-spacing: -0.2pt; }
+  .headline { font-size: 11pt; color: #2b5797; font-weight: 600; margin-top: 2pt; }
+  .contact { margin-top: 5pt; font-size: 8.8pt; color: #444; }
+  .contact span + span::before { content: "  |  "; color: #aaa; }
+  .contact a { color: #444; text-decoration: none; }
+  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.8pt; color: #2b5797;
+       border-bottom: 1px solid #c9d3e3; padding-bottom: 2pt; margin: 13pt 0 6pt; }
+  .item { margin-bottom: 8pt; page-break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .role { font-weight: 600; }
+  .org { color: #333; }
+  .dates { color: #666; font-size: 8.8pt; white-space: nowrap; margin-left: 8pt; }
+  .desc { margin-top: 2pt; }
+  ul { margin: 2pt 0 0 12pt; padding: 0; }
+  li { margin-bottom: 1pt; }
+  .skills-grid { display: grid; grid-template-columns: 34mm 1fr; row-gap: 3pt; column-gap: 6pt; }
+  .skills-grid .k { font-weight: 600; color: #333; }
+  .inline-list { margin: 0; }
+</style>
+</head>
+<body>
+  <h1>{{ p.personal.name }}</h1>
+  <div class="headline">{{ headline }}</div>
+  <div class="contact">
+    <span>{{ p.personal.location }}</span>
+    <span>{{ p.personal.email }}</span>
+    <span>{{ p.personal.phone }}</span>
+    <span><a href="{{ p.personal.linkedin }}">{{ p.personal.linkedin | replace("https://www.", "") | trim("/") }}</a></span>
+  </div>
+  {% if show_work_authorization %}<div class="contact"><span>{{ p.personal.work_authorization }}</span></div>{% endif %}
+
+  <h2>Profile</h2>
+  <div>{{ summary }}</div>
+
+  <h2>Work Experience</h2>
+  {% for e in experience %}
+  <div class="item">
+    <div class="row">
+      <div><span class="role">{{ e.title }}</span> <span class="org">· {{ e.company }}{% if e.country %}, {{ e.country }}{% endif %}{% if e.employment_type %} ({{ e.employment_type }}){% endif %}</span></div>
+      <div class="dates">{{ e.start | ym }} – {{ e.end | ym }}</div>
+    </div>
+    {% if e.bullets %}<ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+    {% else %}<div class="desc">{{ e.description }}</div>{% endif %}
+  </div>
+  {% endfor %}
+
+  <h2>Education</h2>
+  {% for ed in p.education %}
+  <div class="item">
+    <div class="row">
+      <div><span class="role">{{ ed.degree or ed.program }}</span> <span class="org">· {{ ed.institution }}</span></div>
+      <div class="dates">{{ ed.start | ym }} – {{ ed.end | ym }}</div>
+    </div>
+    {% if ed.notes %}<div class="desc">{{ ed.notes | join("; ") }}</div>{% endif %}
+    {% if ed.graduation_project %}<div class="desc">Graduation project: {{ ed.graduation_project }}</div>{% endif %}
+    {% if ed.subjects %}<div class="desc">Subjects: {{ ed.subjects | join(", ") }}.</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% for c in p.courses %}<div class="item"><span class="role">{{ c.name }}</span> <span class="org">· {{ c.provider }}</span></div>{% endfor %}
+
+  <h2>Technical Skills</h2>
+  <div class="skills-grid">
+    {% for label, names in skill_groups %}
+    <div class="k">{{ label }}</div><div>{{ names | join(", ") }}</div>
+    {% endfor %}
+  </div>
+
+  <h2>Languages</h2>
+  <div>{% for l in p.spoken_languages %}{{ l.language }} ({{ l.level }}){% if not loop.last %} · {% endif %}{% endfor %}</div>
+
+  <h2>Soft Skills &amp; Interests</h2>
+  <div>{{ p.soft_skills | join(", ") }}.</div>
+  <div style="margin-top:3pt">{{ p.hobbies | join(", ") }}.</div>
+</body>
+</html>

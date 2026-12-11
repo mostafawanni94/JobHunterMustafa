@@ -1,0 +1,47 @@
+# دليل الإعداد (للمرحلة 1)
+
+هذه الخطوات تحتاج حوالي 20 دقيقة، ومرة واحدة فقط. **لا تكتب أي مفتاح في المحادثة مع Claude.** كل مفتاح يوضع مباشرة في GitHub Secrets (الخطوة 4).
+
+## 1. مفتاح Claude API (مدفوع، حوالي 5 دولارات كحد أدنى)
+
+1. افتح https://platform.claude.com وسجّل الدخول.
+2. من Billing اشحن رصيداً (أقل مبلغ 5 دولارات). الاستهلاك المتوقع أقل من 5 دولارات شهرياً.
+3. يُنصح بوضع حد شهري للصرف (Spend limit) مثل 10 دولارات.
+4. من API Keys اضغط Create Key، وسمّه `jobhunter`، ثم انسخ المفتاح. يبدأ بـ `sk-ant-`.
+
+## 2. حساب Adzuna (مجاني)
+
+1. افتح https://developer.adzuna.com واضغط Register.
+2. بعد التسجيل ستجد `app_id` و`app_key` في صفحة حسابك. انسخهما.
+
+## 3. Supabase (مجاني)
+
+1. افتح https://supabase.com وسجّل الدخول بحساب GitHub.
+2. اضغط New project، وسمّه `jobhunter`، واختر منطقة في أوروبا (EU). احفظ كلمة سر قاعدة البيانات في مكان آمن.
+3. بعد إنشاء المشروع افتح Project Settings ثم API، وانسخ:
+   - `Project URL`
+   - مفتاح الخادم السري (secret / `service_role`). **هذا المفتاح سري ولا يُشارك.**
+
+## 4. إضافة المفاتيح إلى GitHub Secrets
+
+في repository `JobHunterMustafa` على GitHub افتح Settings، ثم Secrets and variables، ثم Actions، ثم اضغط New repository secret. أضف كل مفتاح بالاسم التالي بالضبط:
+
+| الاسم | القيمة |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | مفتاح Claude |
+| `ADZUNA_APP_ID` | app_id من Adzuna |
+| `ADZUNA_APP_KEY` | app_key من Adzuna |
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_SERVICE_KEY` | المفتاح السري من Supabase |
+
+عندما تنتهي، أخبر Claude في المحادثة بكلمة "المفاتيح جاهزة" فقط، بدون كتابة أي مفتاح.
+
+## لاحقاً (المرحلة 2)
+
+- بوت Telegram عبر @BotFather للتنبيهات.
+- ربط Gmail بصلاحية قراءة فقط لتنبيهات الوظائف.
+- تفعيل Job Alerts على LinkedIn وIndeed وNationale Vacaturebank وGlassdoor وWerk.nl. سيعطيك Claude نص البحث المناسب لكل موقع.
+
+## ملاحظة الخصوصية
+
+الـ repository عام (Public)، لذلك لا يحتوي أي بيانات شخصية. ملفك الشخصي يوضع كـ Secret باسم `PROFILE_YAML`، وسيعطيك Claude محتواه جاهزاً في ملف داخل مجلد المشروع لتنسخه. الـ Secrets في GitHub لا تظهر للعامة حتى في repository عام.

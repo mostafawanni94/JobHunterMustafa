@@ -1,0 +1,31 @@
+# EXAMPLE ONLY. The real profile lives in private/master_profile.yaml (gitignored)
+# and is given to GitHub Actions through the PROFILE_YAML secret. Never commit personal data.
+
+personal:
+  name: Your Name
+  location: Rotterdam, Netherlands
+  email: you@example.com          # source: mustafa
+  phone: "+31600000000"                       # source: mustafa
+  linkedin: https://www.linkedin.com/in/your-profile/   # source: mustafa
+  work_authorization: >-                      # source: mustafa
+    Describe your right to work here.
+  # Left out of generated CVs by default (common practice in NL, see docs/decisions.md):
+  date_of_birth: null                 # source: cv
+  place_of_birth: null
+  nationality: null
+
+headline: Your Title
+total_experience_years: 0
+
+summary: "One-paragraph profile."
+
+
+experience: []   # see private/master_profile.yaml
+education: []
+courses: []
+skills: {}
+soft_skills: []
+domains: []
+spoken_languages: []
+hobbies: []
+open_questions: []

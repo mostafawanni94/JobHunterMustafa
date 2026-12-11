@@ -1,0 +1,29 @@
+# Search preferences (editable). Source: Mustafa's requirements, Dec 2026.
+timezone: Europe/Amsterdam
+schedule:
+  every: 1h
+  from_hour: 7      # first run 07:00
+  to_hour: 23       # last run 23:00
+alert_threshold: 75 # Telegram alert when match score >= this
+
+locations:
+  home: Rotterdam
+  commute_cities: [Rotterdam, Den Haag, Delft, Dordrecht, Schiedam, Capelle aan den IJssel,
+                   Barendrecht, Rijswijk, Zoetermeer, Gouda, Spijkenisse, Vlaardingen, Ridderkerk]
+  far_cities_allowed_if_max_office_days: 1   # e.g. Amsterdam, Utrecht: only hybrid with <= 1 office day
+  far_cities: [Amsterdam, Utrecht, Leiden, Haarlem, Amersfoort, Eindhoven]
+  remote_netherlands: true
+
+role_families:
+  software: [Junior Software Developer, Software Engineer, Flutter Developer, Android Developer,
+             iOS Developer, Mobile Application Developer, Mobile Developer, Python Developer,
+             Junior Backend Developer, Django Developer, Full-Stack Developer, Junior AI Engineer,
+             AI Software Developer, IT Trainee]
+  other_tech: [Application Support Specialist, IT Support Engineer, Software Tester, Junior QA Engineer,
+               Application Administrator, Applicatiebeheerder, Implementation Consultant,
+               Technical Support Specialist, Junior Data Analyst]
+  entry_level_keywords: [junior, medior, trainee, traineeship, graduate, starter, internship, stage]
+
+language:
+  dutch_level: A2-B1
+  flag_if_dutch_required_at_or_above: B2   # flagged, never auto-hidden
