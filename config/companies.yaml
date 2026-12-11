@@ -5,7 +5,29 @@
 # Only entries moved into `companies` with verified: true are fetched every hour.
 # Add any company you like to `candidates` (use the slug from its careers page URL).
 
-companies: []   # filled after the first verification run
+companies:   # verified 2026-12-11 by verify-company-boards run 48801196336
+  - {name: Adyen, ats: greenhouse, slug: adyen, verified: true, nl_jobs_at_check: 72}
+  - {name: Mollie, ats: ashby, slug: mollie, verified: true, nl_jobs_at_check: 22}
+  - {name: bunq, ats: recruitee, slug: bunq, verified: true, nl_jobs_at_check: 11}
+  - {name: Picnic, ats: smartrecruiters, slug: picnic, verified: true, nl_jobs_at_check: 2}
+  - {name: Catawiki, ats: greenhouse, slug: catawiki, verified: true, nl_jobs_at_check: 16}
+  - {name: Bird, ats: greenhouse, slug: bird, verified: true, nl_jobs_at_check: 0}
+  - {name: Miro, ats: ashby, slug: miro, verified: true, nl_jobs_at_check: 0}
+  - {name: Elastic, ats: greenhouse, slug: elastic, verified: true, nl_jobs_at_check: 3}
+  - {name: Lightspeed, ats: ashby, slug: lightspeedhq, verified: true, nl_jobs_at_check: 12}
+  - {name: myTomorrows, ats: ashby, slug: mytomorrows, verified: true, nl_jobs_at_check: 4}
+  - {name: Helloprint, ats: recruitee, slug: helloprint, verified: true, nl_jobs_at_check: 4}
+  - {name: Bitvavo, ats: ashby, slug: bitvavo, verified: true, nl_jobs_at_check: 0}
+  - {name: Polarsteps, ats: ashby, slug: polarsteps, verified: true, nl_jobs_at_check: 6}
+  - {name: Fourthline, ats: greenhouse, slug: fourthline, verified: true, nl_jobs_at_check: 2}
+  - {name: Fourthline, ats: recruitee, slug: fourthline, verified: true, nl_jobs_at_check: 0}
+  - {name: Vandebron, ats: recruitee, slug: vandebron, verified: true, nl_jobs_at_check: 12}
+  - {name: Shypple, ats: recruitee, slug: shypple, verified: true, nl_jobs_at_check: 4}
+  - {name: Freeday, ats: recruitee, slug: freeday, verified: true, nl_jobs_at_check: 4}
+  - {name: Dyflexis, ats: recruitee, slug: dyflexis, verified: true, nl_jobs_at_check: 12}
+  - {name: Portbase, ats: recruitee, slug: portbase, verified: true, nl_jobs_at_check: 13}
+  - {name: Bitcare, ats: recruitee, slug: bitcare, verified: true, nl_jobs_at_check: 0}
+  - {name: Rockfeather, ats: recruitee, slug: rockfeather, verified: true, nl_jobs_at_check: 6}
 
 candidates:
   - {name: Adyen, slug: adyen}

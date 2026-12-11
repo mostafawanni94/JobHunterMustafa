@@ -23,8 +23,8 @@ def main() -> None:
         for name, fn in ats.FETCHERS.items():
             try:
                 jobs = fn(c["slug"], c["name"])
-                if name == "smartrecruiters" and not jobs:
-                    continue  # SmartRecruiters answers 200 with an empty list for unknown companies
+                if name in ("smartrecruiters", "workable") and not jobs:
+                    continue  # these answer 200 with an empty list for unknown companies
                 found.append({"name": c["name"], "ats": name, "slug": c["slug"], "verified": True,
                               "nl_jobs_at_check": len(jobs)})
                 print(f"FOUND  {c['name']:<22} {name:<16} NL jobs now: {len(jobs)}")
