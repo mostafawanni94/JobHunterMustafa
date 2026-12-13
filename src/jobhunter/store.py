@@ -115,7 +115,7 @@ class Store:
     def extracted_unscored(self, profile_hash: str) -> list[dict]:
         done = {r["job_id"] for r in self._get("scores", {"select": "job_id", "profile_hash": f"eq.{profile_hash}",
                                                           "limit": "10000"})}
-        jobs = self._get("jobs", {"select": "id,extraction,location_ok,location_reason",
+        jobs = self._get("jobs", {"select": "id,title,extraction,location_ok,location_reason",
                                   "extraction": "not.is.null", "limit": "10000"})
         return [j for j in jobs if j["id"] not in done]
 

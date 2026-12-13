@@ -79,3 +79,30 @@ def test_extract_parses_structured_output():
     assert data["must_have_skills"] == ["Flutter"] and data["_snippet_only"] is True
     assert seen["model"] == "claude-haiku-5-5" and seen["output_config"]["format"]["type"] == "json_schema"
     assert "tool_choice" not in seen
+
+
+def test_v2_snippet_ads_do_not_tie_high():
+    generic = score(ex(must_have_skills=[], _snippet_only=True),
+                    {"title": "AI Engineer", "location_ok": True, "location_reason": "location not specific (check)"},
+                    PROFILE, IDX)
+    core = score(ex(must_have_skills=[], _snippet_only=True),
+                 {"title": "Flutter Developer", "location_ok": True, "location_reason": "location not specific (check)"},
+                 PROFILE, IDX)
+    assert generic["total"] < 65 <= core["total"] + 5
+    assert core["total"] > generic["total"]
+
+
+def test_v2_seniority_titles():
+    base = {"location_ok": True, "location_reason": "Delft"}
+    ok = score(ex(), {**base, "title": "Flutter Developer"}, PROFILE, IDX)
+    lead = score(ex(seniority="lead"), {**base, "title": "Lead Software Architect"}, PROFILE, IDX)
+    director = score(ex(), {**base, "title": "Director Software & Simulation"}, PROFILE, IDX)
+    research = score(ex(), {**base, "title": "Senior Deep Learning Researcher"}, PROFILE, IDX)
+    assert ok["total"] > lead["total"] > director["total"]
+    assert "executive_role" in director["flags"] and "research_role" in research["flags"]
+    assert research["total"] < ok["total"]
+
+
+def test_v2_dutch_ad_without_level():
+    s = score(ex(dutch_required="unknown", ad_language="nl"), {"location_ok": True}, PROFILE, IDX)
+    assert s["components"]["language"]["points"] == 5 and "dutch_level_unknown" in s["flags"]

@@ -18,12 +18,22 @@ from datetime import date
 from .extract import EXTRACTOR_VERSION
 from .models import _norm
 
-SCORER_VERSION = 1
+SCORER_VERSION = 2
 WEIGHT = {"work": 1.0, "project": 0.6, "course": 0.3}
 MAX = {"must_have": 35, "experience": 15, "language": 15, "location": 10,
        "nice_to_have": 10, "job_type": 10, "education": 5}
 BANDS = [(80, "strong"), (65, "good"), (50, "possible"), (0, "weak")]
 CEFR = ["A1", "A2", "B1", "B2", "C1", "C2", "fluent"]
+
+# v2: titles tell us seniority and fit when the ad text is only a snippet.
+_EXEC = re.compile(r"\b(director|head of|vp|vice president|chief|cto|principal)\b")
+_LEAD = re.compile(r"\b(lead|architect|staff|manager)\b")
+_RESEARCH = re.compile(r"\b(research(er)?|scientist|phd)\b")
+# Titles that match Mustafa's core work: mobile, Flutter, Python/Django, full-stack, LIMS.
+_CORE = re.compile(r"\b(flutter|mobile|android|ios|app developer|dart|python|django|full ?stack|backend|"
+                   r"back end|lims)\b")
+_IT_ROLES = re.compile(r"\b(applicatiebeheer\w*|application (support|administrator|specialist)|"
+                       r"tester|qa|test engineer|support engineer|implementation)\b")
 
 # Other names an ad may use for a skill in the profile. Keys are profile skill names.
 ALIASES: dict[str, list[str]] = {
@@ -148,6 +158,7 @@ def score(ex: dict, job: dict, profile: dict, index=None, today: date | None = N
     Returns {total, band, components, flags, explanation}."""
     index = index or build_skill_index(profile)
     today = today or date.today()
+    title = _norm(job.get("title") or "")
     comp: dict[str, dict] = {}
     flags: list[str] = []
     lines: list[str] = []
@@ -162,10 +173,14 @@ def score(ex: dict, job: dict, profile: dict, index=None, today: date | None = N
                      + (f"، و{partial} من مشروع أو دورة فقط" if partial else "")
                      + (f"؛ ناقص: {', '.join(gaps[:6])}" if gaps else ""))
     else:
-        pts = MAX["must_have"] / 2
+        # v2: no requirements (usually a short Adzuna snippet). Judge by the title only, and cautiously.
+        core = bool(_CORE.search(title))
+        pts = MAX["must_have"] * (0.5 if core else 0.25)
         flags.append("requirements_unclear")
-        comp["must_have"] = {"points": pts, "max": MAX["must_have"], "note": "ad lists no clear requirements"}
-        lines.append("الإعلان لا يذكر مهارات مطلوبة بوضوح، أعطيت نصف النقاط")
+        comp["must_have"] = {"points": pts, "max": MAX["must_have"],
+                             "note": "ad lists no clear requirements; judged by title only"}
+        lines.append("الإعلان قصير ولا يذكر المهارات المطلوبة، فحكمت من العنوان فقط"
+                     + (" (العنوان قريب من خبرتك)" if core else ""))
 
     # 2. Experience (15)
     years = float(profile.get("total_experience_years") or 0)
@@ -177,7 +192,16 @@ def score(ex: dict, job: dict, profile: dict, index=None, today: date | None = N
     else:
         pts = MAX["experience"]
         lines.append("الخبرة: تكفي" + (f" (يطلبون {need}+ سنوات)" if need else ""))
-    if seniority in ("senior", "lead"):
+    # v2: management/executive roles are not what Mustafa is looking for; senior is fine.
+    if _EXEC.search(title):
+        pts = min(pts, 0)
+        flags.append("executive_role")
+        lines.append("المستوى: منصب إداري عالي (Director/Head)، غالباً لا يناسبك")
+    elif seniority == "lead" or _LEAD.search(title):
+        pts = min(pts, 4)
+        flags.append("lead_role")
+        lines.append("المستوى: Lead/Architect/Manager، أعلى من المستوى المستهدف")
+    elif seniority == "senior":
         flags.append("senior_role")
     if seniority in ("intern", "junior") or ex.get("employment_type") in ("internship", "traineeship"):
         flags.append("entry_level")
@@ -191,7 +215,7 @@ def score(ex: dict, job: dict, profile: dict, index=None, today: date | None = N
         pts, msg = MAX["language"], "اللغة: مناسبة"
     elif dutch == "unknown":
         if ex.get("ad_language") == "nl":
-            pts, msg = 10, "اللغة: الإعلان بالهولندية ولا يذكر المستوى المطلوب"
+            pts, msg = 5, "اللغة: الإعلان بالهولندية ولا يذكر المستوى المطلوب (غالباً يريدون هولندية جيدة)"
             flags.append("dutch_level_unknown")
         else:
             pts, msg = MAX["language"], "اللغة: لا يطلبون الهولندية"
@@ -207,6 +231,9 @@ def score(ex: dict, job: dict, profile: dict, index=None, today: date | None = N
 
     # 4. Location (10) — verdict from filters.py (config/search.yaml rules)
     ok = job.get("location_ok")
+    reason = job.get("location_reason") or ""
+    if ok and "(check)" in reason:   # v2: e.g. only "Nederland" or office days unknown
+        ok = None
     pts = MAX["location"] if ok else (MAX["location"] / 2 if ok is None else 0)
     if not ok:
         flags.append("location_check")
@@ -224,7 +251,12 @@ def score(ex: dict, job: dict, profile: dict, index=None, today: date | None = N
 
     # 6. Job type (10)
     fam = ex.get("job_family", "non_tech")
-    pts = {"software": 10, "other_tech": 8}.get(fam, 0)
+    pts = {"software": 8, "other_tech": 6}.get(fam, 0)
+    if fam != "non_tech" and (_CORE.search(title) or _IT_ROLES.search(title)):
+        pts += 2                     # v2: title matches his core work or target IT roles
+    if _RESEARCH.search(title):
+        pts = min(pts, 4)
+        flags.append("research_role")
     if fam == "non_tech":
         flags.append("non_tech_role")
     comp["job_type"] = {"points": pts, "max": MAX["job_type"], "family": fam}
