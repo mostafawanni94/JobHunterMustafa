@@ -8,6 +8,7 @@ JSON schema, so instructions hidden inside an ad cannot make it do anything else
 from __future__ import annotations
 
 import json
+import os
 
 import anthropic
 
@@ -68,7 +69,9 @@ class ExtractionError(RuntimeError):
 
 
 def make_client() -> anthropic.Anthropic:
-    return anthropic.Anthropic(max_retries=3, timeout=90)
+    # Strip stray spaces/newlines that often come with a key pasted into GitHub Secrets.
+    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    return anthropic.Anthropic(api_key=key or None, max_retries=3, timeout=90)
 
 
 def ad_text(job: dict) -> str:

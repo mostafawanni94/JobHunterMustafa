@@ -35,6 +35,8 @@ def run_analysis(store, limit: int = DEFAULT_LIMIT) -> list[str]:
     profile, raw = loaded
 
     if os.environ.get("ANTHROPIC_API_KEY"):
+        import anthropic
+
         from .extract import ExtractionError, extract, make_client
         client = make_client()
         todo = store.jobs_to_extract(limit)
@@ -46,6 +48,10 @@ def run_analysis(store, limit: int = DEFAULT_LIMIT) -> list[str]:
                 failed += 1
                 errors.append(f"extract job {job['id']}: {e}")
                 continue
+            except anthropic.AuthenticationError:
+                errors.append("extract: ANTHROPIC_API_KEY rejected (401). Create a new key in "
+                              "platform.claude.com > API keys and paste the whole key into the GitHub secret")
+                break
             except Exception as e:  # network/API errors: keep going, retry next hour
                 failed += 1
                 errors.append(f"extract job {job['id']}: {type(e).__name__}")
