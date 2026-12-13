@@ -28,6 +28,7 @@ SKILL_GROUP_LABELS = [
     ("architecture", "Architecture"),
     ("data_and_apis", "Data & APIs"),
     ("tools", "Tools"),
+    ("ai_tools", "AI-assisted development"),
     ("practices", "Practices"),
     ("laboratory", "Laboratory"),
 ]

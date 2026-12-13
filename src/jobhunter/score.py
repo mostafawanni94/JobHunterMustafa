@@ -49,6 +49,10 @@ ALIASES: dict[str, list[str]] = {
     # TypeScript work (ProTotaal Next.js) also covers a plain JavaScript requirement for scoring only.
     "TypeScript": ["typescript", "ts", "javascript"],
     "PostgreSQL": ["postgresql", "postgres"],
+    "GitHub Copilot": ["copilot", "github copilot", "ai assisted development", "ai-assisted development",
+                       "ai coding tools", "ai development tools", "ai tooling"],
+    "Claude": ["claude"],
+    "Cursor": ["cursor"],
     "Docker": ["docker", "containers", "containerization"],
     "JWT": ["jwt"],
     "Provider": ["provider"],
