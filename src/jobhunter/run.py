@@ -1,4 +1,4 @@
-"""Hourly pipeline, Phase 1: fetch -> de-duplicate -> location rule -> store.
+"""Hourly pipeline: fetch -> de-duplicate -> location rule -> store -> (Phase 2) read ads + score.
 
 Logs only counts and source errors. GitHub Actions logs of a public repository are
 public, so this module must never print personal data or API keys.
@@ -48,6 +48,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="run even outside the 07:00-23:00 window")
     ap.add_argument("--dry-run", action="store_true", help="fetch and count, do not write to Supabase")
+    ap.add_argument("--no-analysis", action="store_true", help="skip Claude reading + scoring")
+    ap.add_argument("--limit", type=int, default=150, help="max ads read by Claude this run")
     args = ap.parse_args()
 
     search = load_yaml("search.yaml")
@@ -98,6 +100,12 @@ def main() -> int:
     store.upsert_jobs(rows)
     new = len(unique) - len(before)
     print(f"new jobs stored: {new}")
+    if not args.no_analysis:
+        from .analyze import run_analysis
+        try:
+            errors += run_analysis(store, args.limit)
+        except Exception as e:  # never lose the stored jobs because scoring failed
+            errors.append(f"analysis: {type(e).__name__}: {str(e)[:200]}")
     store.log_run({"started_at": started.isoformat(), "finished_at": datetime.now(timezone.utc).isoformat(),
                    "source": "hourly", "fetched": len(all_jobs), "new_jobs": new, "errors": errors})
     for e in errors:

@@ -79,3 +79,47 @@ class Store:
 
     def log_run(self, row: dict) -> None:
         self._post("runs", [row], "return=minimal")
+
+    # ---- Phase 2: extraction + scores -------------------------------------------------
+    def _get(self, table: str, params: dict) -> list[dict]:
+        r = requests.get(f"{self.base}/{table}", params=params, headers=self.h, timeout=TIMEOUT)
+        _check(r)
+        return r.json()
+
+    def jobs_to_extract(self, limit: int) -> list[dict]:
+        """Newest jobs that pass (or may pass) the location rule and were not read by Claude yet."""
+        return self._get("jobs", {
+            "select": "id,title,company,location,salary_text,contract_type,description,info_complete",
+            "extracted_at": "is.null", "location_ok": "not.is.false", "status": "eq.new",
+            "order": "first_seen_at.desc", "limit": str(limit)})
+
+    def save_extraction(self, job_id: int, ex: dict) -> None:
+        cols = {
+            "extraction": ex, "extracted_at": datetime.now(timezone.utc).isoformat(),
+            "skills_req": ex.get("must_have_skills") or [],
+            "dutch_required": ex.get("dutch_required"),
+            "education_req": ex.get("education_required"),
+            "experience_req": (f"{ex['min_years_experience']}+ years" if ex.get("min_years_experience")
+                               else ex.get("seniority")),
+            "contact_name": ex.get("contact_name"),
+        }
+        dl = ex.get("deadline")
+        if dl and len(dl) == 10:
+            cols["deadline"] = dl
+        if ex.get("apply_email"):
+            cols["apply_method"], cols["apply_target"] = "email", ex["apply_email"]
+        r = requests.patch(f"{self.base}/jobs", params={"id": f"eq.{job_id}"}, json=cols,
+                           headers={**self.h, "Prefer": "return=minimal"}, timeout=TIMEOUT)
+        _check(r)
+
+    def extracted_unscored(self, profile_hash: str) -> list[dict]:
+        done = {r["job_id"] for r in self._get("scores", {"select": "job_id", "profile_hash": f"eq.{profile_hash}",
+                                                          "limit": "10000"})}
+        jobs = self._get("jobs", {"select": "id,extraction,location_ok,location_reason",
+                                  "extraction": "not.is.null", "limit": "10000"})
+        return [j for j in jobs if j["id"] not in done]
+
+    def save_scores(self, rows: list[dict]) -> None:
+        for i in range(0, len(rows), 200):
+            self._post("scores", rows[i : i + 200], "resolution=merge-duplicates,return=minimal",
+                       on_conflict="job_id,profile_hash")

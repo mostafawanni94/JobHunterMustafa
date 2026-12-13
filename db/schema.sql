@@ -26,7 +26,9 @@ create table if not exists jobs (
   location_reason text,
   first_seen_at   timestamptz not null default now(),
   last_seen_at    timestamptz not null default now(),
-  status          text not null default 'new'    -- new | saved | hidden | expired
+  status          text not null default 'new',   -- new | saved | hidden | expired
+  extraction      jsonb,                         -- Phase 2: Claude's structured reading of the ad
+  extracted_at    timestamptz
 );
 
 create table if not exists job_sources (

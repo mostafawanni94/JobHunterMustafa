@@ -53,3 +53,14 @@
 ## ملاحظة الخصوصية
 
 الـ repository عام (Public)، لذلك لا يحتوي أي بيانات شخصية. ملفك الشخصي يوضع كـ Secret باسم `PROFILE_YAML`، وسيعطيك Claude محتواه جاهزاً في ملف داخل مجلد المشروع لتنسخه. الـ Secrets في GitHub لا تظهر للعامة حتى في repository عام.
+
+## المرحلة 2: تحليل الوظائف ونسبة التوافق
+
+1. في Supabase > SQL Editor: انسخ محتوى `db/migrations/002_extraction.sql` كاملاً واضغط Run (مرة واحدة فقط).
+2. في GitHub > Settings > Secrets and variables > Actions تأكد أن هذين موجودان:
+   - `ANTHROPIC_API_KEY`: مفتاح Claude من console.anthropic.com
+   - `PROFILE_YAML`: محتوى ملفك الشخصي (لا يُطبع أبداً في السجلات)
+3. من تبويب Actions شغّل `hourly-job-search` بزر Run workflow.
+4. لرؤية النتائج: Supabase > Table Editor > `top_matches` (الأعلى توافقاً أولاً، مع الشرح والرابط).
+
+التكلفة: كل إعلان يُقرأ مرة واحدة فقط بـ Claude Haiku 5.5 (تقريباً أقل من سنت لكل 10 إعلانات)، وبحد أقصى 150 إعلاناً في كل تشغيل.

@@ -149,7 +149,9 @@ def score(ex: dict, job: dict, profile: dict, index=None, today: date | None = N
     if must:
         pts, hits, gaps = _skills_part(must, index, MAX["must_have"])
         comp["must_have"] = {"points": round(pts, 1), "max": MAX["must_have"], "matched": hits, "missing": gaps}
-        lines.append(f"المهارات الأساسية: {len(hits)} من {len(must)} موجودة عندك"
+        partial = sum(1 for h in hits if h.endswith(")"))
+        lines.append(f"المهارات الأساسية: {len(hits) - partial} من {len(must)} من خبرة عمل"
+                     + (f"، و{partial} من مشروع أو دورة فقط" if partial else "")
                      + (f"؛ ناقص: {', '.join(gaps[:6])}" if gaps else ""))
     else:
         pts = MAX["must_have"] / 2
