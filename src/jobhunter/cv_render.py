@@ -29,6 +29,7 @@ SKILL_GROUP_LABELS = [
     ("data_and_apis", "Data & APIs"),
     ("tools", "Tools"),
     ("practices", "Practices"),
+    ("laboratory", "Laboratory"),
 ]
 
 
