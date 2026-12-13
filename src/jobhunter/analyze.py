@@ -81,7 +81,23 @@ def run_analysis(store, limit: int = DEFAULT_LIMIT) -> list[str]:
     for r in rows:
         bands[r["components"]["band"]] = bands.get(r["components"]["band"], 0) + 1
     print(f"scored: {len(rows)} jobs {bands}")
+
+    threshold = int(_search_cfg().get("alert_threshold", 75))
+    limit = int(os.environ.get("JOBHUNTER_DRAFTS_PER_RUN", "5"))
+    if limit > 0:
+        from .prepare import run_prepare
+        try:
+            errors += run_prepare(store, profile, ph, threshold, limit)
+        except Exception as e:
+            msg = str(e)[:160]
+            hint = " -> run db/migrations/003_applications.sql" if "tailoring" in msg or "profile_hash" in msg else ""
+            errors.append(f"prepare: {type(e).__name__}: {msg}{hint}")
     return errors
+
+
+def _search_cfg() -> dict:
+    with open(ROOT / "config" / "search.yaml", encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 if __name__ == "__main__":

@@ -91,3 +91,18 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def render_tailored(profile: dict, tailoring: dict, out_pdf: Path) -> Path:
+    """Tailored CV from a Phase 3 draft: new headline/summary, chosen skills listed first.
+    Experience and education stay exactly as in the master profile."""
+    first = [s for s in tailoring.get("skills_first", [])]
+    groups = skill_groups(profile)
+    if first:
+        known = {n for _, items in groups for n in items}
+        first = [s for s in first if s in known]          # never print a skill the profile lacks
+        groups = [("Key skills", first)] + [(l, [s for s in i if s not in first]) for l, i in groups]
+        groups = [(l, i) for l, i in groups if i]
+    return render(profile, out_pdf, {"headline": tailoring.get("headline", profile["headline"]),
+                                     "summary": tailoring.get("summary", profile["summary"]),
+                                     "skill_groups": groups, "show_work_authorization": True})

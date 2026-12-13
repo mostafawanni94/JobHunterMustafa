@@ -16,7 +16,7 @@ import yaml
 
 from .filters import location_verdict, work_mode
 from .models import Job
-from .sources import adzuna, ats
+from .sources import adzuna, ats, email_alerts
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -79,6 +79,15 @@ def main() -> int:
     errors += err
     print(f"ats boards: {len(got)} NL results from {sum(1 for c in companies if c.get('verified'))} companies")
 
+    got, err, counts = email_alerts.fetch()
+    all_jobs += got
+    errors += err
+    if counts.get("configured"):
+        print(f"gmail alerts: linkedin {counts['linkedin_emails']} emails / {counts['linkedin_jobs']} jobs, "
+              f"indeed {counts['indeed_emails']} emails / {counts['indeed_jobs']} jobs")
+    else:
+        print("gmail alerts: not configured (GMAIL_ADDRESS / GMAIL_APP_PASSWORD secrets missing)")
+
     unique = dedupe(all_jobs)
     rows = []
     for j in unique:
@@ -97,7 +106,7 @@ def main() -> int:
     from .store import Store
     store = Store()
     before = store.existing_fingerprints([j.fingerprint for j in unique])
-    store.upsert_jobs(rows)
+    store.upsert_jobs(rows, all_seen=all_jobs)
     new = len(unique) - len(before)
     print(f"new jobs stored: {new}")
     if not args.no_analysis:

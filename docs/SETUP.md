@@ -64,3 +64,20 @@
 4. لرؤية النتائج: Supabase > Table Editor > `top_matches` (الأعلى توافقاً أولاً، مع الشرح والرابط).
 
 التكلفة: كل إعلان يُقرأ مرة واحدة فقط بـ Claude Haiku 5.5 (تقريباً أقل من سنت لكل 10 إعلانات)، وبحد أقصى 150 إعلاناً في كل تشغيل.
+
+## تنبيهات LinkedIn وIndeed عبر Gmail
+
+النظام لا يفتح LinkedIn أو Indeed. يقرأ فقط رسائل التنبيهات التي يرسلونها إلى Gmail، والقراءة فقط (لا يحذف ولا يعلّم كمقروء ولا يرسل).
+
+1. فعّل التحقق بخطوتين في حساب Google إن لم يكن مفعلاً.
+2. افتح https://myaccount.google.com/apppasswords واعمل App password باسم JobHunter.
+3. أضف في GitHub Secrets:
+   - `GMAIL_ADDRESS`: عنوان Gmail
+   - `GMAIL_APP_PASSWORD`: الرمز من 16 حرفاً
+4. في LinkedIn وIndeed اعمل Job alerts للوظائف التي تريدها، واختر الإرسال بالإيميل يومياً.
+
+## المرحلة 3: تجهيز الطلبات
+
+1. في Supabase > SQL Editor شغّل `db/migrations/003_applications.sql` مرة واحدة.
+2. كل تشغيل يجهز حتى 5 مسودات (CV مخصص + رسالة) للوظائف التي نتيجتها 75 أو أكثر وإعلانها كامل.
+3. المسودات تظهر في Supabase > Table Editor > `drafts`. لا يُرسل أي شيء بدون موافقتك.

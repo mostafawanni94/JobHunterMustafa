@@ -54,7 +54,7 @@ class Store:
             found |= {row["fingerprint"] for row in r.json()}
         return found
 
-    def upsert_jobs(self, jobs: list[tuple[Job, dict]]) -> dict[str, int]:
+    def upsert_jobs(self, jobs: list[tuple[Job, dict]], all_seen: list[Job] | None = None) -> dict[str, int]:
         """jobs: (Job, extra columns). Returns {fingerprint: job_id}. Keeps first_seen_at and status."""
         now = datetime.now(timezone.utc).isoformat()
         rows = []
@@ -70,8 +70,10 @@ class Store:
             out = self._post("jobs", rows[i : i + 200], "resolution=merge-duplicates,return=representation",
                              on_conflict="fingerprint")
             ids |= {r["fingerprint"]: r["id"] for r in out}
-        src_rows = [{"job_id": ids[j.fingerprint], "source": j.source, "source_url": j.url}
-                    for j, _ in jobs if j.fingerprint in ids and j.url]
+        # Every place the job was seen (e.g. Adzuna + LinkedIn alert), not only the kept copy.
+        seen = all_seen if all_seen is not None else [j for j, _ in jobs]
+        pairs = {(j.fingerprint, j.source, j.url) for j in seen if j.fingerprint in ids and j.url}
+        src_rows = [{"job_id": ids[fp], "source": src, "source_url": url} for fp, src, url in sorted(pairs)]
         for i in range(0, len(src_rows), 200):
             self._post("job_sources", src_rows[i : i + 200], "resolution=ignore-duplicates",
                        on_conflict="source,source_url")
@@ -123,3 +125,24 @@ class Store:
         for i in range(0, len(rows), 200):
             self._post("scores", rows[i : i + 200], "resolution=merge-duplicates,return=minimal",
                        on_conflict="job_id,profile_hash")
+
+    # ---- Phase 3: application drafts --------------------------------------------------
+    def jobs_to_prepare(self, profile_hash: str, threshold: int, limit: int) -> list[dict]:
+        rows = self._get("scores", {
+            "select": "job_id,total,jobs(id,title,company,location,description,info_complete,status,"
+                      "apply_method,apply_target)",
+            "profile_hash": f"eq.{profile_hash}", "total": f"gte.{threshold}",
+            "order": "total.desc", "limit": "200"})
+        have = {r["job_id"] for r in self._get("applications", {"select": "job_id", "limit": "10000"})}
+        out = []
+        for r in rows:
+            j = r.get("jobs") or {}
+            if r["job_id"] in have or not j.get("info_complete") or j.get("status") != "new":
+                continue
+            out.append(j)
+            if len(out) >= limit:
+                break
+        return out
+
+    def save_application(self, row: dict) -> None:
+        self._post("applications", [row], "return=minimal")
